@@ -1,0 +1,43 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../lib/demojify"
+
+# Parse command line arguments
+dry_run = ARGV.include?("--dry-run") || ARGV.include?("-n")
+show_help = ARGV.include?("--help") || ARGV.include?("-h")
+
+if show_help
+  puts "Usage: demojify [OPTIONS] [DIRECTORY]"
+  puts ""
+  puts "Convert all emoji in script files to [alt text] format."
+  puts ""
+  puts "Options:"
+  puts "  -n, --dry-run    Show what would be changed without modifying files"
+  puts "  -h, --help       Show this help message"
+  puts ""
+  puts "Arguments:"
+  puts "  DIRECTORY        Directory to process (default: current directory)"
+  puts ""
+  puts "Examples:"
+  puts "  demojify                    # Process current directory"
+  puts "  demojify --dry-run          # Preview changes without modifying files"
+  puts "  demojify /path/to/project   # Process specific directory"
+  exit 0
+end
+
+# Get directory argument (filter out flags)
+dir = ARGV.find { |arg| !arg.start_with?("-") } || "."
+
+puts "Demojify v#{Demojify::VERSION}"
+puts "Processing scripts in: #{File.expand_path(dir)}"
+puts "(Dry run mode)" if dry_run
+puts ""
+
+processor = Demojify::Processor.new(root_dir: dir, dry_run: dry_run)
+result = processor.process!
+
+puts ""
+puts "Summary:"
+puts "  Files processed: #{result[:total]}"
+puts "  Files changed: #{result[:changed]}"
